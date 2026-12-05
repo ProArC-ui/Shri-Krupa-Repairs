@@ -1,40 +1,12 @@
 import { motion } from 'framer-motion';
 import { Layers, MapPinned, MessageCircle, Shield, Wrench } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
-const features = [
-  {
-    icon: Layers,
-    title: 'Multiple Machinery Repair Services',
-    description:
-      'Support for power tillers, weeders, stationary oil engines, stone cutting machines, and special-purpose equipment under one roof.',
-  },
-  {
-    icon: Wrench,
-    title: 'Workshop Repair Support',
-    description:
-      'Structured workshop diagnostics, disassembly, part replacement, and mechanical assembly at our Devgad workshop.',
-  },
-  {
-    icon: MapPinned,
-    title: 'On-site Service Across Maharashtra',
-    description:
-      'Field repair coordination for heavy or immobile agricultural and industrial machinery across districts in Maharashtra.',
-  },
-  {
-    icon: Shield,
-    title: 'Maintenance Solutions',
-    description:
-      'Routine inspection, lubrication, alignment, and preventive upkeep designed to reduce unexpected breakdowns during peak work.',
-  },
-  {
-    icon: MessageCircle,
-    title: 'Direct Customer Communication',
-    description:
-      'Clear discussion of the machine issue, repair scope, and service availability directly with the workshop team.',
-  },
-];
+const icons = [Layers, Wrench, MapPinned, Shield, MessageCircle];
 
 export function WhyChooseUs() {
+  const { t } = useLanguage();
+
   return (
     <section
       id="why-choose-us"
@@ -43,16 +15,17 @@ export function WhyChooseUs() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold tracking-wider text-[#FF9D45] uppercase">
-            Practical Reliability
+            {t.whyUs.eyebrow}
           </p>
           <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#F5F5F5] uppercase sm:text-4xl">
-            Why Work With <span className="text-[#FF6B1A]">Shri Krupa Repairs</span>
+            {t.whyUs.titleStart}{' '}
+            <span className="text-[#FF6B1A]">{t.whyUs.titleAccent}</span>
           </h2>
         </div>
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((item, index) => {
-            const Icon = item.icon;
+          {t.whyUs.features.map((item, index) => {
+            const Icon = icons[index] ?? Wrench;
             return (
               <motion.div
                 key={item.title}

@@ -1,20 +1,21 @@
 import { useState, useEffect, type MouseEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Wrench, ArrowUpRight } from 'lucide-react';
-import { businessConfig } from '../config/business';
-
-const navLinks = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Services', href: '#services' },
-  { label: 'On-site Repair', href: '#onsite-repair' },
-  { label: 'Gallery', href: '#gallery' },
-  { label: 'Contact', href: '#contact' },
-];
+import { Menu, X, Wrench, ArrowUpRight, Languages } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { lang, setLang, t } = useLanguage();
+
+  const navLinks = [
+    { label: t.nav.home, href: '#home' },
+    { label: t.nav.about, href: '#about' },
+    { label: t.nav.services, href: '#services' },
+    { label: t.nav.onsite, href: '#onsite-repair' },
+    { label: t.nav.gallery, href: '#gallery' },
+    { label: t.nav.contact, href: '#contact' },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -47,17 +48,17 @@ export function Navbar() {
         {/* Brand Logo */}
         <a
           href="#home"
-          className="group flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A] rounded-md"
+          className="group flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A] rounded-md sm:gap-3"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#FF6B1A]/40 bg-[#191D20] text-[#FF6B1A] transition-transform duration-200 group-hover:scale-105">
-            <Wrench className="h-5 w-5" aria-hidden="true" />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#FF6B1A]/40 bg-[#191D20] text-[#FF6B1A] transition-transform duration-200 group-hover:scale-105 sm:h-10 sm:w-10">
+            <Wrench className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
           </span>
           <div className="flex flex-col">
-            <span className="font-display text-xl font-extrabold tracking-wider text-[#F5F5F5] sm:text-2xl">
-              {businessConfig.name.toUpperCase()}
+            <span className="font-display text-lg font-extrabold tracking-wider text-[#F5F5F5] sm:text-2xl">
+              {t.brandName}
             </span>
-            <span className="hidden text-[10px] font-medium tracking-[0.18em] text-[#A8ADB2] uppercase sm:block">
-              Agricultural &amp; Industrial Machinery
+            <span className="hidden text-[10px] font-medium tracking-[0.14em] text-[#A8ADB2] uppercase sm:block">
+              {t.brandSubtitle}
             </span>
           </div>
         </a>
@@ -68,20 +69,56 @@ export function Navbar() {
             <a
               key={link.href}
               href={link.href}
-              className="rounded-md px-3.5 py-2 text-sm font-medium text-[#A8ADB2] transition-colors hover:bg-white/5 hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A]"
+              className="rounded-md px-3 py-2 text-sm font-medium text-[#A8ADB2] transition-colors hover:bg-white/5 hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A]"
             >
               {link.label}
             </a>
           ))}
         </nav>
 
-        {/* Desktop CTA & Mobile Hamburger */}
-        <div className="flex items-center gap-3">
+        {/* Language Toggle, Desktop CTA & Mobile Hamburger */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Dual Language Switcher */}
+          <div
+            role="group"
+            aria-label="Language switcher"
+            className="inline-flex items-center rounded-lg border border-white/15 bg-[#191D20] p-0.5"
+          >
+            <Languages
+              className="ml-2 hidden h-3.5 w-3.5 text-[#FF9D45] sm:block"
+              aria-hidden="true"
+            />
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              aria-pressed={lang === 'en'}
+              className={`touch-manipulation rounded-md px-2.5 py-1.5 text-xs font-bold transition-colors ${
+                lang === 'en'
+                  ? 'accent-gradient text-[#101214]'
+                  : 'text-[#A8ADB2] hover:text-[#F5F5F5]'
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('mr')}
+              aria-pressed={lang === 'mr'}
+              className={`touch-manipulation rounded-md px-2.5 py-1.5 text-xs font-bold transition-colors ${
+                lang === 'mr'
+                  ? 'accent-gradient text-[#101214]'
+                  : 'text-[#A8ADB2] hover:text-[#F5F5F5]'
+              }`}
+            >
+              मराठी
+            </button>
+          </div>
+
           <a
             href="#repair-form"
             className="hidden items-center gap-1.5 rounded-lg accent-gradient px-4 py-2.5 text-sm font-semibold text-[#101214] shadow-lg shadow-[#FF6B1A]/20 transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9D45] sm:inline-flex"
           >
-            <span>Get Service</span>
+            <span>{t.nav.getService}</span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
 
@@ -91,7 +128,7 @@ export function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-[#191D20] text-[#F5F5F5] transition-colors hover:border-[#FF6B1A]/50 hover:text-[#FF6B1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A] lg:hidden"
+            className="inline-flex h-10 w-10 touch-manipulation items-center justify-center rounded-lg border border-white/10 bg-[#191D20] text-[#F5F5F5] transition-colors hover:border-[#FF6B1A]/50 hover:text-[#FF6B1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A] lg:hidden sm:h-11 sm:w-11"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -131,7 +168,7 @@ export function Navbar() {
                   onClick={(e) => handleLinkClick(e, '#repair-form')}
                   className="flex w-full touch-manipulation items-center justify-center gap-2 rounded-lg accent-gradient px-4 py-3 text-base font-semibold text-[#101214]"
                 >
-                  <span>Get Service</span>
+                  <span>{t.nav.getService}</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>

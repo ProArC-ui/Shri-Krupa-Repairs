@@ -5,8 +5,10 @@ import {
   getWhatsAppEntries,
   hasConfiguredPhone,
 } from '../config/business';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export function Footer() {
+  const { t } = useLanguage();
   const phoneEntries = getPhoneEntries();
   const whatsappEntries = getWhatsAppEntries();
   const quickWaMessage = `Hello ${businessConfig.name}, I would like to enquire about machinery repair services.`;
@@ -22,18 +24,17 @@ export function Footer() {
                 <Wrench className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="font-display text-xl font-bold tracking-wider text-[#F5F5F5]">
-                {businessConfig.name.toUpperCase()}
+                {t.brandName}
               </span>
             </div>
             <p className="max-w-md text-sm leading-relaxed text-[#A8ADB2]">
-              Agricultural and industrial machinery repair and maintenance services.
-              Workshop support in Devgad, Sindhudurg and on-site service across Maharashtra.
+              {t.footer.description}
             </p>
             <div className="flex items-start gap-2 text-xs text-[#A8ADB2]">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B1A]" aria-hidden="true" />
               <span>
-                {businessConfig.location.fullLabel}
-                <span className="ml-1.5 text-[#FF9D45]">(Provisional workshop location)</span>
+                {t.about.locationLabel}{' '}
+                <span className="ml-1 text-[#FF9D45]">{t.footer.provisionalTag}</span>
               </span>
             </div>
           </div>
@@ -41,37 +42,37 @@ export function Footer() {
           {/* Quick Links */}
           <div>
             <h3 className="font-display text-sm font-bold tracking-wider text-[#F5F5F5] uppercase">
-              Navigation
+              {t.footer.navHeading}
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <a href="#home" className="transition-colors hover:text-[#FF9D45]">
-                  Home
+                  {t.nav.home}
                 </a>
               </li>
               <li>
                 <a href="#about" className="transition-colors hover:text-[#FF9D45]">
-                  About
+                  {t.nav.about}
                 </a>
               </li>
               <li>
                 <a href="#services" className="transition-colors hover:text-[#FF9D45]">
-                  Services
+                  {t.nav.services}
                 </a>
               </li>
               <li>
                 <a href="#onsite-repair" className="transition-colors hover:text-[#FF9D45]">
-                  On-site Repair
+                  {t.nav.onsite}
                 </a>
               </li>
               <li>
                 <a href="#gallery" className="transition-colors hover:text-[#FF9D45]">
-                  Gallery
+                  {t.nav.gallery}
                 </a>
               </li>
               <li>
                 <a href="#contact" className="transition-colors hover:text-[#FF9D45]">
-                  Contact
+                  {t.nav.contact}
                 </a>
               </li>
             </ul>
@@ -80,7 +81,7 @@ export function Footer() {
           {/* Direct Channels */}
           <div>
             <h3 className="font-display text-sm font-bold tracking-wider text-[#F5F5F5] uppercase">
-              Service Channels
+              {t.footer.channelsHeading}
             </h3>
             <ul className="mt-4 space-y-3 text-sm">
               <li>
@@ -89,7 +90,7 @@ export function Footer() {
                   className="inline-flex items-center gap-2 text-[#F5F5F5] transition-colors hover:text-[#FF9D45]"
                 >
                   <Wrench className="h-4 w-4 text-[#FF6B1A]" aria-hidden="true" />
-                  <span>Request a Repair</span>
+                  <span>{t.footer.requestRepair}</span>
                 </a>
               </li>
               {whatsappEntries.map((entry, idx) => (
@@ -102,12 +103,12 @@ export function Footer() {
                   >
                     <MessageSquare className="h-4 w-4 text-[#FF6B1A]" aria-hidden="true" />
                     <span>
-                      WhatsApp {idx + 1}: {entry.display}
+                      {t.contact.whatsappPrefix} {idx + 1}: {entry.display}
                     </span>
                   </a>
                 </li>
               ))}
-              {hasConfiguredPhone() && phoneEntries.length > 0 ? (
+              {hasConfiguredPhone() &&
                 phoneEntries.map((entry) => (
                   <li key={entry.href}>
                     <a
@@ -118,30 +119,16 @@ export function Footer() {
                       <span>{entry.display}</span>
                     </a>
                   </li>
-                ))
-              ) : (
-                <li>
-                  <a
-                    href="#contact"
-                    className="inline-flex items-center gap-2 text-[#A8ADB2] transition-colors hover:text-[#FF9D45]"
-                  >
-                    <Phone className="h-4 w-4 text-[#FF6B1A]" aria-hidden="true" />
-                    <span>Phone: {businessConfig.contact.phoneDisplay}</span>
-                  </a>
-                </li>
-              )}
+                ))}
             </ul>
           </div>
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#A8ADB2] sm:flex-row sm:items-center">
           <p>
-            &copy; {new Date().getFullYear()} {businessConfig.name}. Serving agricultural &amp;
-            industrial machinery across Maharashtra.
+            &copy; {new Date().getFullYear()} {t.brandName}. {t.footer.copyrightSuffix}
           </p>
-          <p className="text-[#A8ADB2]/80">
-            Workshop address &amp; contact numbers configurable via central config.
-          </p>
+          <p className="text-[#A8ADB2]/80">{t.footer.configNote}</p>
         </div>
       </div>
     </footer>

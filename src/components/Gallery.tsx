@@ -7,6 +7,7 @@ import weederImg from '../assets/images/service-weeder.jpg';
 import oilEngineImg from '../assets/images/service-oil-engine.png';
 import specialMachineImg from '../assets/images/service-special-machine.jpg';
 import stoneCutterImg from '../assets/images/service-stone-cutter.jpg';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const categories = [
   'All',
@@ -19,74 +20,61 @@ const categories = [
 
 type GalleryCategory = (typeof categories)[number];
 
-interface GalleryItem {
+interface GalleryAsset {
   id: string;
-  title: string;
   category: Exclude<GalleryCategory, 'All'>;
   image: string;
   alt: string;
-  caption: string;
 }
 
-const galleryItems: GalleryItem[] = [
+const galleryAssets: GalleryAsset[] = [
   {
     id: 'gal-1',
-    title: 'Power Tiller Servicing Bay',
     category: 'Agricultural Machinery',
     image: powerTillerImg,
     alt: 'Agricultural power tiller positioned for engine and rotary assembly inspection',
-    caption: 'Illustrative demo image — Power tiller gearbox and rotary tiller servicing.',
   },
   {
     id: 'gal-2',
-    title: 'Rotary Power Weeder',
     category: 'Agricultural Machinery',
     image: weederImg,
     alt: 'Walk-behind agricultural power weeder with curved steel tines',
-    caption: 'Illustrative demo image — Weeder tine assembly and transmission check.',
   },
   {
     id: 'gal-3',
-    title: 'Stationary Diesel Oil Engine',
     category: 'Engine Repairs',
     image: oilEngineImg,
     alt: 'Cast-iron stationary diesel oil engine mounted on a steel repair stand',
-    caption: 'Illustrative demo image — Stationary oil engine overhaul and fuel line service.',
   },
   {
     id: 'gal-4',
-    title: 'Special-Purpose Drive Assembly',
     category: 'Special Purpose Machines',
     image: specialMachineImg,
     alt: 'Special-purpose industrial machine frame with hydraulic lines and pulley drive',
-    caption: 'Illustrative demo image — Custom industrial machine pulley and bearing alignment.',
   },
   {
     id: 'gal-5',
-    title: 'Industrial Stone Cutting Saw',
     category: 'Stone Cutting Machines',
     image: stoneCutterImg,
     alt: 'Heavy-duty stone cutting machine with circular diamond blade and guide rails',
-    caption: 'Illustrative demo image — Stone cutting machine spindle and rail maintenance.',
   },
   {
     id: 'gal-6',
-    title: 'Workshop Bench & Gear Inspection',
     category: 'Workshop',
     image: aboutMachineryImg,
     alt: 'Machined steel gears, bearings, and micrometer on workshop workbench',
-    caption: 'Illustrative demo image — Precision measurement and gearbox component inspection.',
   },
 ];
 
 export function Gallery() {
+  const { t } = useLanguage();
   const [activeCategory, setActiveCategory] = useState<GalleryCategory>('All');
-  const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
+  const [selectedItem, setSelectedItem] = useState<GalleryAsset | null>(null);
 
   const filteredItems =
     activeCategory === 'All'
-      ? galleryItems
-      : galleryItems.filter((item) => item.category === activeCategory);
+      ? galleryAssets
+      : galleryAssets.filter((item) => item.category === activeCategory);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -98,6 +86,8 @@ export function Gallery() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  const selectedCopy = selectedItem ? t.gallery.items[selectedItem.id] : undefined;
+
   return (
     <section
       id="gallery"
@@ -108,16 +98,14 @@ export function Gallery() {
           <div>
             <div className="inline-flex items-center gap-2 rounded-md border border-[#FF6B1A]/30 bg-[#22272B] px-3 py-1 text-xs font-semibold tracking-wider text-[#FF9D45] uppercase">
               <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Machinery &amp; Workshop</span>
+              <span>{t.gallery.badge}</span>
             </div>
             <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[#F5F5F5] uppercase sm:text-4xl">
-              Machinery <span className="text-[#FF6B1A]">Gallery</span>
+              {t.gallery.titleStart}{' '}
+              <span className="text-[#FF6B1A]">{t.gallery.titleAccent}</span>
             </h2>
           </div>
-          <p className="max-w-md text-xs text-[#A8ADB2] sm:text-sm">
-            Representative demo machinery visuals shown below. Actual workshop and
-            field photographs will replace these once provided.
-          </p>
+          <p className="max-w-md text-xs text-[#A8ADB2] sm:text-sm">{t.gallery.demoNote}</p>
         </div>
 
         {/* Category Filter Tabs */}
@@ -135,13 +123,13 @@ export function Gallery() {
                 aria-selected={isActive}
                 type="button"
                 onClick={() => setActiveCategory(category)}
-                className={`min-h-[40px] rounded-lg px-4 py-2 text-xs font-semibold tracking-wide transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A] sm:text-sm ${
+                className={`min-h-[40px] touch-manipulation rounded-lg px-4 py-2 text-xs font-semibold tracking-wide transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A] sm:text-sm ${
                   isActive
                     ? 'accent-gradient text-[#101214] shadow-md shadow-[#FF6B1A]/20'
                     : 'border border-white/10 bg-[#22272B] text-[#A8ADB2] hover:border-[#FF6B1A]/40 hover:text-[#F5F5F5]'
                 }`}
               >
-                {category}
+                {t.gallery.categories[category] ?? category}
               </button>
             );
           })}
@@ -152,37 +140,40 @@ export function Gallery() {
           layout
           className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
         >
-          {filteredItems.map((item) => (
-            <motion.button
-              key={item.id}
-              layout
-              type="button"
-              onClick={() => setSelectedItem(item)}
-              aria-label={`View ${item.title}`}
-              className="group relative overflow-hidden rounded-xl border border-white/10 bg-[#22272B] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A]"
-            >
-              <div className="relative aspect-[4/3] overflow-hidden">
-                <img
-                  src={item.image}
-                  alt={item.alt}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#101214] via-[#101214]/30 to-transparent opacity-85" />
-                <span className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-md bg-[#101214]/80 text-[#F5F5F5] opacity-0 transition-opacity group-hover:opacity-100">
-                  <Expand className="h-4 w-4 text-[#FF9D45]" aria-hidden="true" />
-                </span>
-              </div>
-              <div className="p-4">
-                <span className="text-[11px] font-semibold tracking-wider text-[#FF9D45] uppercase">
-                  {item.category}
-                </span>
-                <h3 className="mt-1 font-display text-lg font-bold text-[#F5F5F5]">
-                  {item.title}
-                </h3>
-              </div>
-            </motion.button>
-          ))}
+          {filteredItems.map((item) => {
+            const itemCopy = t.gallery.items[item.id];
+            return (
+              <motion.button
+                key={item.id}
+                layout
+                type="button"
+                onClick={() => setSelectedItem(item)}
+                aria-label={itemCopy?.title ?? item.id}
+                className="group relative overflow-hidden rounded-xl border border-white/10 bg-[#22272B] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A]"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden">
+                  <img
+                    src={item.image}
+                    alt={item.alt}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#101214] via-[#101214]/30 to-transparent opacity-85" />
+                  <span className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-md bg-[#101214]/80 text-[#F5F5F5] opacity-0 transition-opacity group-hover:opacity-100">
+                    <Expand className="h-4 w-4 text-[#FF9D45]" aria-hidden="true" />
+                  </span>
+                </div>
+                <div className="p-4">
+                  <span className="text-[11px] font-semibold tracking-wider text-[#FF9D45] uppercase">
+                    {t.gallery.categories[item.category] ?? item.category}
+                  </span>
+                  <h3 className="mt-1 font-display text-lg font-bold text-[#F5F5F5]">
+                    {itemCopy?.title}
+                  </h3>
+                </div>
+              </motion.button>
+            );
+          })}
         </motion.div>
       </div>
 
@@ -197,7 +188,7 @@ export function Gallery() {
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
             role="dialog"
             aria-modal="true"
-            aria-label={selectedItem.title}
+            aria-label={selectedCopy?.title ?? selectedItem.id}
           >
             <motion.div
               initial={{ scale: 0.94, opacity: 0 }}
@@ -223,12 +214,12 @@ export function Gallery() {
 
               <div className="border-t border-white/10 p-5">
                 <span className="text-xs font-semibold tracking-wider text-[#FF9D45] uppercase">
-                  {selectedItem.category}
+                  {t.gallery.categories[selectedItem.category] ?? selectedItem.category}
                 </span>
                 <h3 className="mt-1 font-display text-2xl font-bold text-[#F5F5F5]">
-                  {selectedItem.title}
+                  {selectedCopy?.title}
                 </h3>
-                <p className="mt-1 text-sm text-[#A8ADB2]">{selectedItem.caption}</p>
+                <p className="mt-1 text-sm text-[#A8ADB2]">{selectedCopy?.caption}</p>
               </div>
             </motion.div>
           </motion.div>

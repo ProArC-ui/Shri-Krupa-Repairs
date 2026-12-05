@@ -6,8 +6,10 @@ import {
   hasConfiguredPhone,
   hasConfiguredWhatsApp,
 } from '../config/business';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export function Contact() {
+  const { t } = useLanguage();
   const phoneEntries = getPhoneEntries();
   const whatsappEntries = getWhatsAppEntries();
   const waMessage = `Hello ${businessConfig.name}, I would like to enquire about machinery repair services.`;
@@ -20,15 +22,13 @@ export function Contact() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold tracking-wider text-[#FF9D45] uppercase">
-            Get in Touch
+            {t.contact.eyebrow}
           </p>
           <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#F5F5F5] uppercase sm:text-4xl">
-            Workshop &amp; <span className="text-[#FF6B1A]">Contact Details</span>
+            {t.contact.titleStart}{' '}
+            <span className="text-[#FF6B1A]">{t.contact.titleAccent}</span>
           </h2>
-          <p className="mt-3 text-sm text-[#A8ADB2] sm:text-base">
-            Reach out to discuss workshop repairs in Devgad or on-site machinery
-            service across Maharashtra.
-          </p>
+          <p className="mt-3 text-sm text-[#A8ADB2] sm:text-base">{t.contact.subtitle}</p>
         </div>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-12">
@@ -37,13 +37,14 @@ export function Contact() {
             <div className="rounded-xl border border-white/10 bg-[#22272B] p-6 space-y-5">
               <div>
                 <p className="text-xs font-semibold tracking-wider text-[#A8ADB2] uppercase">
-                  Business
+                  {t.contact.businessLabel}
                 </p>
                 <p className="mt-1 font-display text-2xl font-bold text-[#F5F5F5]">
-                  {businessConfig.name}
+                  {t.brandName}
                 </p>
                 <p className="mt-1 text-sm text-[#A8ADB2]">
-                  Service Coverage: <span className="text-[#F5F5F5]">Maharashtra</span>
+                  {t.contact.coverageLabel}{' '}
+                  <span className="text-[#F5F5F5]">{t.contact.coverageValue}</span>
                 </p>
               </div>
 
@@ -55,11 +56,9 @@ export function Contact() {
                   />
                   <div>
                     <p className="text-sm font-semibold text-[#F5F5F5]">
-                      {businessConfig.location.fullLabel}
+                      {t.about.locationLabel}
                     </p>
-                    <p className="mt-1 text-xs text-[#FF9D45]">
-                      {businessConfig.location.provisionalNote}
-                    </p>
+                    <p className="mt-1 text-xs text-[#FF9D45]">{t.about.locationNote}</p>
                   </div>
                 </div>
               </div>
@@ -72,7 +71,7 @@ export function Contact() {
                   />
                   <div className="w-full">
                     <p className="text-sm font-semibold text-[#F5F5F5]">
-                      Business Hours
+                      {t.contact.hoursLabel}
                     </p>
                     {businessConfig.contact.hours.length > 0 ? (
                       <ul className="mt-1.5 space-y-1 text-xs text-[#A8ADB2]">
@@ -84,9 +83,7 @@ export function Contact() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="mt-1 text-xs text-[#A8ADB2]">
-                        {businessConfig.contact.hoursStatus}
-                      </p>
+                      <p className="mt-1 text-xs text-[#A8ADB2]">{t.contact.hoursPending}</p>
                     )}
                   </div>
                 </div>
@@ -94,7 +91,7 @@ export function Contact() {
 
               {/* Action CTAs */}
               <div className="flex flex-col gap-3 border-t border-white/10 pt-4">
-                {hasConfiguredPhone() && phoneEntries.length > 0 ? (
+                {hasConfiguredPhone() && phoneEntries.length > 0 && (
                   <div className="grid gap-2.5 sm:grid-cols-2">
                     {phoneEntries.map((entry) => (
                       <a
@@ -103,18 +100,12 @@ export function Contact() {
                         className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-white/15 bg-[#191D20] px-3 py-2.5 text-sm font-semibold text-[#F5F5F5] transition-colors hover:border-[#FF6B1A]"
                       >
                         <Phone className="h-4 w-4 shrink-0 text-[#FF6B1A]" aria-hidden="true" />
-                        <span>Call {entry.display}</span>
+                        <span>
+                          {t.contact.callPrefix} {entry.display}
+                        </span>
                       </a>
                     ))}
                   </div>
-                ) : (
-                  <a
-                    href="#repair-form"
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-white/15 bg-[#191D20] px-4 py-2.5 text-sm font-semibold text-[#F5F5F5] transition-colors hover:border-[#FF6B1A]"
-                  >
-                    <Phone className="h-4 w-4 text-[#FF6B1A]" aria-hidden="true" />
-                    <span>Phone: {businessConfig.contact.phoneDisplay}</span>
-                  </a>
                 )}
 
                 {hasConfiguredWhatsApp() && whatsappEntries.length > 0 && (
@@ -129,7 +120,7 @@ export function Contact() {
                       >
                         <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>
-                          WhatsApp {idx + 1} ({entry.display})
+                          {t.contact.whatsappPrefix} {idx + 1} ({entry.display})
                         </span>
                       </a>
                     ))}
@@ -151,14 +142,14 @@ export function Contact() {
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-3.5 text-xs text-[#A8ADB2]">
-                <span>Area preview: Talebajar, Devgad, Sindhudurg (provisional)</span>
+                <span>{t.contact.mapPreview}</span>
                 <a
                   href={businessConfig.location.mapsLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 font-semibold text-[#FF9D45] hover:text-[#FF6B1A]"
                 >
-                  <span>Open in Google Maps</span>
+                  <span>{t.contact.openMaps}</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>

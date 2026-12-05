@@ -1,36 +1,10 @@
 import { motion } from 'framer-motion';
 import { MapPin, MessageSquare, Navigation, PhoneCall, Wrench } from 'lucide-react';
 import { businessConfig, getWhatsAppEntries } from '../config/business';
-
-const steps = [
-  {
-    number: '01',
-    title: 'Contact us',
-    detail: 'Reach out via WhatsApp, phone, or the repair enquiry form.',
-  },
-  {
-    number: '02',
-    title: 'Explain the machinery problem',
-    detail: 'Share the machine type, symptoms, and any fault details or photos.',
-  },
-  {
-    number: '03',
-    title: 'Share your location',
-    detail: 'Provide your district and village or site location in Maharashtra.',
-  },
-  {
-    number: '04',
-    title: 'Discuss service availability',
-    detail: 'We review the issue and confirm schedule feasibility for your area.',
-  },
-  {
-    number: '05',
-    title: 'Arrange the repair visit',
-    detail: 'Once confirmed, we coordinate the on-site inspection and repair.',
-  },
-];
+import { useLanguage } from '../i18n/LanguageContext';
 
 export function OnSiteRepair() {
+  const { t } = useLanguage();
   const whatsappEntries = getWhatsAppEntries();
   const onSiteMessage = `Hello ${businessConfig.name}, I would like to enquire about on-site machinery repair in Maharashtra.`;
 
@@ -53,26 +27,22 @@ export function OnSiteRepair() {
           >
             <div className="inline-flex items-center gap-2 rounded-md border border-[#FF6B1A]/35 bg-[#22272B] px-3 py-1 text-xs font-semibold tracking-wider text-[#FF9D45] uppercase">
               <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Maharashtra Field Service</span>
+              <span>{t.onsite.badge}</span>
             </div>
 
             <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#F5F5F5] uppercase sm:text-4xl lg:text-5xl">
-              Expert Repairs.{' '}
-              <span className="text-[#FF6B1A]">At Your Location.</span>
+              {t.onsite.titleStart}{' '}
+              <span className="text-[#FF6B1A]">{t.onsite.titleAccent}</span>
             </h2>
 
             <p className="mt-4 text-base leading-relaxed text-[#A8ADB2]">
-              Can&apos;t bring your machinery to our workshop? Request on-site repair
-              and maintenance services across Maharashtra.
+              {t.onsite.description}
             </p>
 
             <div className="mt-6 rounded-xl border border-white/10 bg-[#22272B] p-4 text-sm text-[#A8ADB2]">
               <div className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B1A]" aria-hidden="true" />
-                <p>
-                  On-site visits are coordinated based on machine type, fault details,
-                  and schedule availability for your district in Maharashtra.
-                </p>
+                <p>{t.onsite.note}</p>
               </div>
             </div>
 
@@ -88,7 +58,7 @@ export function OnSiteRepair() {
                   >
                     <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>
-                      WhatsApp {idx + 1} ({entry.display})
+                      {t.onsite.whatsappLabel} {idx + 1} ({entry.display})
                     </span>
                   </a>
                 ))}
@@ -99,7 +69,7 @@ export function OnSiteRepair() {
                 className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-white/15 bg-[#22272B] px-5 py-3 text-sm font-semibold text-[#F5F5F5] transition-colors hover:border-[#FF6B1A]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A]"
               >
                 <PhoneCall className="h-4 w-4 text-[#FF9D45]" aria-hidden="true" />
-                <span>Fill Enquiry Form</span>
+                <span>{t.onsite.fillForm}</span>
               </a>
             </div>
           </motion.div>
@@ -107,30 +77,33 @@ export function OnSiteRepair() {
           {/* Right 5-Step Process */}
           <div className="lg:col-span-7">
             <div className="grid gap-3.5 sm:grid-cols-1">
-              {steps.map((step, idx) => (
-                <motion.div
-                  key={step.number}
-                  initial={{ opacity: 0, x: 18 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.4, delay: idx * 0.07 }}
-                  className="flex items-start gap-4 rounded-xl border border-white/10 bg-[#22272B] p-4 sm:p-5 transition-colors hover:border-[#FF6B1A]/40"
-                >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#FF6B1A]/40 bg-[#191D20] font-display text-lg font-extrabold text-[#FF6B1A]">
-                    {step.number}
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="font-display text-lg font-bold tracking-wide text-[#F5F5F5] uppercase">
-                      {step.title}
-                    </h3>
-                    <p className="mt-1 text-sm text-[#A8ADB2]">{step.detail}</p>
-                  </div>
-                  <Wrench
-                    className="ml-auto hidden h-4 w-4 shrink-0 self-center text-white/15 sm:block"
-                    aria-hidden="true"
-                  />
-                </motion.div>
-              ))}
+              {t.onsite.steps.map((step, idx) => {
+                const number = String(idx + 1).padStart(2, '0');
+                return (
+                  <motion.div
+                    key={number}
+                    initial={{ opacity: 0, x: 18 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.4, delay: idx * 0.07 }}
+                    className="flex items-start gap-4 rounded-xl border border-white/10 bg-[#22272B] p-4 sm:p-5 transition-colors hover:border-[#FF6B1A]/40"
+                  >
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#FF6B1A]/40 bg-[#191D20] font-display text-lg font-extrabold text-[#FF6B1A]">
+                      {number}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="font-display text-lg font-bold tracking-wide text-[#F5F5F5] uppercase">
+                        {step.title}
+                      </h3>
+                      <p className="mt-1 text-sm text-[#A8ADB2]">{step.detail}</p>
+                    </div>
+                    <Wrench
+                      className="ml-auto hidden h-4 w-4 shrink-0 self-center text-white/15 sm:block"
+                      aria-hidden="true"
+                    />
+                  </motion.div>
+                );
+              })}
             </div>
           </div>
         </div>

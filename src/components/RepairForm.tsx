@@ -13,8 +13,8 @@ import {
   businessConfig,
   buildWhatsAppUrl,
   getWhatsAppEntries,
-  hasConfiguredWhatsApp,
 } from '../config/business';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface RepairFormProps {
   preselectedMachine?: string;
@@ -49,10 +49,6 @@ const initialFormState: FormState = {
   problemDescription: '',
 };
 
-/**
- * Validates a standard 10-digit Indian mobile number (starting with 6-9),
- * optionally prefixed with +91 or 0.
- */
 function isValidIndianMobile(raw: string): boolean {
   const cleaned = raw.replace(/[\s\-()]/g, '');
   const normalized = cleaned.replace(/^(\+91|91|0)/, '');
@@ -60,6 +56,7 @@ function isValidIndianMobile(raw: string): boolean {
 }
 
 export function RepairForm({ preselectedMachine }: RepairFormProps) {
+  const { t } = useLanguage();
   const whatsappEntries = getWhatsAppEntries();
   const [form, setForm] = useState<FormState>(initialFormState);
   const [selectedWhatsapp, setSelectedWhatsapp] = useState<string>(
@@ -88,26 +85,24 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
   const validate = (): FormErrors => {
     const next: FormErrors = {};
     if (!form.customerName.trim() || form.customerName.trim().length < 2) {
-      next.customerName = 'Please enter your name (at least 2 characters).';
+      next.customerName = t.form.errors.name;
     }
     if (!form.phoneNumber.trim()) {
-      next.phoneNumber = 'Please enter your mobile number.';
+      next.phoneNumber = t.form.errors.phoneRequired;
     } else if (!isValidIndianMobile(form.phoneNumber)) {
-      next.phoneNumber =
-        'Enter a valid 10-digit Indian mobile number (starting with 6, 7, 8, or 9).';
+      next.phoneNumber = t.form.errors.phoneInvalid;
     }
     if (!form.district.trim()) {
-      next.district = 'Please select your district.';
+      next.district = t.form.errors.district;
     }
     if (!form.villageLocation.trim()) {
-      next.villageLocation = 'Please enter your village, town, or site location.';
+      next.villageLocation = t.form.errors.village;
     }
     if (!form.machineType.trim()) {
-      next.machineType = 'Please select the machine type.';
+      next.machineType = t.form.errors.machine;
     }
     if (!form.problemDescription.trim() || form.problemDescription.trim().length < 10) {
-      next.problemDescription =
-        'Please describe the machinery issue (at least 10 characters).';
+      next.problemDescription = t.form.errors.problem;
     }
     return next;
   };
@@ -177,6 +172,11 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
     }
   };
 
+  const modeOptions: Array<{ value: 'Workshop Repair' | 'On-site Repair'; label: string }> = [
+    { value: 'Workshop Repair', label: t.form.workshopMode },
+    { value: 'On-site Repair', label: t.form.onsiteMode },
+  ];
+
   return (
     <section
       id="repair-form"
@@ -187,14 +187,14 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
       <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <p className="text-xs font-semibold tracking-wider text-[#FF9D45] uppercase">
-            WhatsApp-Ready Enquiry
+            {t.form.eyebrow}
           </p>
           <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#F5F5F5] uppercase sm:text-4xl lg:text-5xl">
-            Request a <span className="text-[#FF6B1A]">Machinery Repair</span>
+            {t.form.titleStart}{' '}
+            <span className="text-[#FF6B1A]">{t.form.titleAccent}</span>
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-sm text-[#A8ADB2] sm:text-base">
-            Share your machine details and location below. Submitting prepares a
-            structured repair enquiry ready to send directly via WhatsApp.
+            {t.form.subtitle}
           </p>
         </div>
 
@@ -209,23 +209,23 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
             {/* Service Mode Toggle */}
             <div>
               <span className="block text-sm font-medium text-[#F5F5F5]">
-                Service Preference <span className="text-[#FF6B1A]">*</span>
+                {t.form.servicePreference} <span className="text-[#FF6B1A]">*</span>
               </span>
               <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {(['Workshop Repair', 'On-site Repair'] as const).map((mode) => {
-                  const selected = form.serviceMode === mode;
+                {modeOptions.map((mode) => {
+                  const selected = form.serviceMode === mode.value;
                   return (
                     <button
-                      key={mode}
+                      key={mode.value}
                       type="button"
-                      onClick={() => setForm((prev) => ({ ...prev, serviceMode: mode }))}
-                      className={`flex min-h-[48px] items-center justify-between rounded-lg border px-4 py-3 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A] ${
+                      onClick={() => setForm((prev) => ({ ...prev, serviceMode: mode.value }))}
+                      className={`flex min-h-[48px] touch-manipulation items-center justify-between rounded-lg border px-4 py-3 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A] ${
                         selected
                           ? 'border-[#FF6B1A] bg-[#FF6B1A]/15 text-[#F5F5F5]'
                           : 'border-white/10 bg-[#22272B] text-[#A8ADB2] hover:border-white/25'
                       }`}
                     >
-                      <span>{mode}</span>
+                      <span>{mode.label}</span>
                       <span
                         className={`h-3.5 w-3.5 rounded-full border ${
                           selected
@@ -246,14 +246,14 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
                   htmlFor="customerName"
                   className="block text-sm font-medium text-[#F5F5F5]"
                 >
-                  Customer Name <span className="text-[#FF6B1A]">*</span>
+                  {t.form.customerName} <span className="text-[#FF6B1A]">*</span>
                 </label>
                 <input
                   id="customerName"
                   name="customerName"
                   type="text"
                   autoComplete="name"
-                  placeholder="Enter your full name…"
+                  placeholder={t.form.customerNamePlaceholder}
                   value={form.customerName}
                   onChange={(e) => {
                     setForm((prev) => ({ ...prev, customerName: e.target.value }));
@@ -276,7 +276,7 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
                   htmlFor="phoneNumber"
                   className="block text-sm font-medium text-[#F5F5F5]"
                 >
-                  Mobile Number <span className="text-[#FF6B1A]">*</span>
+                  {t.form.phoneNumber} <span className="text-[#FF6B1A]">*</span>
                 </label>
                 <input
                   id="phoneNumber"
@@ -284,7 +284,7 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
                   type="tel"
                   inputMode="tel"
                   autoComplete="tel"
-                  placeholder="10-digit Indian mobile number…"
+                  placeholder={t.form.phonePlaceholder}
                   value={form.phoneNumber}
                   onChange={(e) => {
                     setForm((prev) => ({ ...prev, phoneNumber: e.target.value }));
@@ -310,7 +310,7 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
                   htmlFor="district"
                   className="block text-sm font-medium text-[#F5F5F5]"
                 >
-                  District (Maharashtra) <span className="text-[#FF6B1A]">*</span>
+                  {t.form.district} <span className="text-[#FF6B1A]">*</span>
                 </label>
                 <select
                   id="district"
@@ -343,13 +343,13 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
                   htmlFor="villageLocation"
                   className="block text-sm font-medium text-[#F5F5F5]"
                 >
-                  Village / Town / Location <span className="text-[#FF6B1A]">*</span>
+                  {t.form.villageLocation} <span className="text-[#FF6B1A]">*</span>
                 </label>
                 <input
                   id="villageLocation"
                   name="villageLocation"
                   type="text"
-                  placeholder="e.g., Devgad, Kankavli, Ratnagiri…"
+                  placeholder={t.form.villagePlaceholder}
                   value={form.villageLocation}
                   onChange={(e) => {
                     setForm((prev) => ({ ...prev, villageLocation: e.target.value }));
@@ -374,7 +374,7 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
                 htmlFor="machineType"
                 className="block text-sm font-medium text-[#F5F5F5]"
               >
-                Machine Type <span className="text-[#FF6B1A]">*</span>
+                {t.form.machineType} <span className="text-[#FF6B1A]">*</span>
               </label>
               <select
                 id="machineType"
@@ -408,13 +408,13 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
                 htmlFor="problemDescription"
                 className="block text-sm font-medium text-[#F5F5F5]"
               >
-                Problem Description <span className="text-[#FF6B1A]">*</span>
+                {t.form.problemDescription} <span className="text-[#FF6B1A]">*</span>
               </label>
               <textarea
                 id="problemDescription"
                 name="problemDescription"
                 rows={4}
-                placeholder="Describe the machine issue, noise, starting trouble, or parts needed…"
+                placeholder={t.form.problemPlaceholder}
                 value={form.problemDescription}
                 onChange={(e) => {
                   setForm((prev) => ({ ...prev, problemDescription: e.target.value }));
@@ -435,7 +435,8 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
             {/* Optional Machine Photo Upload */}
             <div>
               <span className="block text-sm font-medium text-[#F5F5F5]">
-                Machine Photo <span className="text-xs font-normal text-[#A8ADB2]">(Optional)</span>
+                {t.form.machinePhoto}{' '}
+                <span className="text-xs font-normal text-[#A8ADB2]">{t.form.optional}</span>
               </span>
               {!photoPreviewUrl ? (
                 <label
@@ -443,10 +444,7 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
                   className="mt-2 flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-white/20 bg-[#22272B]/70 px-4 py-4 text-sm text-[#A8ADB2] transition-colors hover:border-[#FF6B1A]/60 hover:text-[#F5F5F5]"
                 >
                   <ImagePlus className="h-5 w-5 shrink-0 text-[#FF6B1A]" aria-hidden="true" />
-                  <span>
-                    Select a photo of the machine or fault area (you can attach it
-                    directly in WhatsApp chat after opening).
-                  </span>
+                  <span>{t.form.photoHint}</span>
                   <input
                     id="machinePhoto"
                     type="file"
@@ -466,9 +464,7 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
                     <p className="truncate text-sm font-medium text-[#F5F5F5]">
                       {photoFile?.name}
                     </p>
-                    <p className="text-xs text-[#A8ADB2]">
-                      Ready to attach in WhatsApp chat.
-                    </p>
+                    <p className="text-xs text-[#A8ADB2]">{t.form.photoReady}</p>
                   </div>
                   <button
                     type="button"
@@ -486,7 +482,7 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
             {whatsappEntries.length > 1 && (
               <div>
                 <span className="block text-sm font-medium text-[#F5F5F5]">
-                  Send WhatsApp Enquiry To
+                  {t.form.whatsappRecipient}
                 </span>
                 <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {whatsappEntries.map((entry, idx) => {
@@ -496,7 +492,7 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
                         key={entry.raw}
                         type="button"
                         onClick={() => setSelectedWhatsapp(entry.raw)}
-                        className={`flex min-h-[46px] items-center justify-between rounded-lg border px-4 py-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A] ${
+                        className={`flex min-h-[46px] touch-manipulation items-center justify-between rounded-lg border px-4 py-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A] ${
                           isSelected
                             ? 'border-[#FF6B1A] bg-[#FF6B1A]/15 text-[#F5F5F5]'
                             : 'border-white/10 bg-[#22272B] text-[#A8ADB2] hover:border-white/25'
@@ -505,7 +501,7 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
                         <span className="flex items-center gap-2">
                           <MessageSquare className="h-4 w-4 text-[#FF6B1A]" aria-hidden="true" />
                           <span>
-                            WhatsApp {idx + 1}: {entry.display}
+                            {t.contact.whatsappPrefix} {idx + 1}: {entry.display}
                           </span>
                         </span>
                         <span
@@ -526,18 +522,11 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
             <div className="pt-2">
               <button
                 type="submit"
-                className="inline-flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-lg accent-gradient px-6 py-3.5 text-base font-bold text-[#101214] shadow-lg shadow-[#FF6B1A]/20 transition-transform hover:scale-[1.01] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9D45]"
+                className="inline-flex min-h-[50px] w-full touch-manipulation items-center justify-center gap-2.5 rounded-lg accent-gradient px-6 py-3.5 text-base font-bold text-[#101214] shadow-lg shadow-[#FF6B1A]/20 transition-transform hover:scale-[1.01] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9D45]"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
-                <span>Prepare &amp; Send via WhatsApp</span>
+                <span>{t.form.submitBtn}</span>
               </button>
-              {!hasConfiguredWhatsApp() && (
-                <p className="mt-2.5 text-center text-xs text-[#A8ADB2]">
-                  Note: Workshop WhatsApp number is pending configuration in{' '}
-                  <code className="text-[#FF9D45]">src/config/business.ts</code>.
-                  Submitting prepares your enquiry text for WhatsApp.
-                </p>
-              )}
             </div>
           </form>
 
@@ -555,12 +544,9 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
                 />
                 <div className="min-w-0 flex-1">
                   <h3 className="font-display text-lg font-bold text-[#F5F5F5] uppercase">
-                    Enquiry Prepared for WhatsApp
+                    {t.form.summaryTitle}
                   </h3>
-                  <p className="mt-1 text-xs text-[#A8ADB2]">
-                    If WhatsApp did not open automatically, use the button below or
-                    copy your enquiry details.
-                  </p>
+                  <p className="mt-1 text-xs text-[#A8ADB2]">{t.form.summaryHint}</p>
                   <pre className="mt-3 overflow-x-auto rounded-lg bg-[#101214] p-3 text-xs leading-relaxed text-[#F5F5F5]/90 whitespace-pre-wrap">
                     {submittedMessage}
                   </pre>
@@ -575,7 +561,7 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
                       >
                         <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>
-                          WhatsApp {idx + 1} ({entry.display})
+                          {t.contact.whatsappPrefix} {idx + 1} ({entry.display})
                         </span>
                       </a>
                     ))}
@@ -585,7 +571,7 @@ export function RepairForm({ preselectedMachine }: RepairFormProps) {
                       className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-white/15 bg-[#191D20] px-4 py-2 text-xs font-semibold text-[#F5F5F5] hover:border-[#FF6B1A]/50"
                     >
                       <Copy className="h-3.5 w-3.5 text-[#FF9D45]" aria-hidden="true" />
-                      <span>{copied ? 'Copied!' : 'Copy Enquiry Text'}</span>
+                      <span>{copied ? t.form.copiedBtn : t.form.copyBtn}</span>
                     </button>
                   </div>
                 </div>
