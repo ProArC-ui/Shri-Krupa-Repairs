@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type MouseEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Wrench, ArrowUpRight } from 'lucide-react';
 import { businessConfig } from '../config/business';
@@ -22,8 +22,17 @@ export function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const handleLinkClick = () => {
+  const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+    e.preventDefault();
     setMobileOpen(false);
+    const id = href.replace(/^#/, '');
+    window.setTimeout(() => {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.history.replaceState(null, '', href);
+      }
+    }, 240);
   };
 
   return (
@@ -110,7 +119,7 @@ export function Navbar() {
                 <a
                   key={link.href}
                   href={link.href}
-                  onClick={handleLinkClick}
+                  onClick={(e) => handleLinkClick(e, link.href)}
                   className="block rounded-lg px-4 py-3 text-base font-medium text-[#F5F5F5] transition-colors hover:bg-[#22272B] hover:text-[#FF9D45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A]"
                 >
                   {link.label}
@@ -119,7 +128,7 @@ export function Navbar() {
               <div className="pt-2">
                 <a
                   href="#repair-form"
-                  onClick={handleLinkClick}
+                  onClick={(e) => handleLinkClick(e, '#repair-form')}
                   className="flex w-full items-center justify-center gap-2 rounded-lg accent-gradient px-4 py-3 text-base font-semibold text-[#101214]"
                 >
                   <span>Get Service</span>
