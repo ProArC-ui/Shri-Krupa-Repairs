@@ -324,8 +324,8 @@ export const translations = {
       founderRole: 'सह-संस्थापक व मालक',
       callNow: 'आता कॉल करा',
       foundersNames: {
-        'vinod-wadaye': 'विनोद अरविंद वडये',
-        'shrikant-wadaye': 'श्रीकांत अरविंद वडये',
+        'vinod-wadaye': 'विनोद अरविंद वाडये',
+        'shrikant-wadaye': 'श्रीकांत अरविंद वाडये',
       } as Record<string, string>,
     },
     services: {
