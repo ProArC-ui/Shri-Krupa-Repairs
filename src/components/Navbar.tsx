@@ -24,15 +24,15 @@ export function Navbar() {
 
   const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
-    setMobileOpen(false);
     const id = href.replace(/^#/, '');
-    window.setTimeout(() => {
-      const target = document.getElementById(id);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        window.history.replaceState(null, '', href);
-      }
-    }, 240);
+    const target = document.getElementById(id);
+    setMobileOpen(false);
+    if (target) {
+      const headerOffset = 72;
+      const top = target.getBoundingClientRect().top + window.scrollY - headerOffset;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      window.history.replaceState(null, '', href);
+    }
   };
 
   return (
@@ -108,11 +108,11 @@ export function Navbar() {
           <motion.nav
             id="mobile-navigation"
             aria-label="Mobile navigation"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.22, ease: 'easeInOut' }}
-            className="overflow-hidden border-t border-white/10 bg-[#191D20] lg:hidden"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+            className="border-t border-white/10 bg-[#191D20] shadow-2xl lg:hidden"
           >
             <div className="space-y-1 px-4 py-4">
               {navLinks.map((link) => (
@@ -120,7 +120,7 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={(e) => handleLinkClick(e, link.href)}
-                  className="block rounded-lg px-4 py-3 text-base font-medium text-[#F5F5F5] transition-colors hover:bg-[#22272B] hover:text-[#FF9D45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A]"
+                  className="block touch-manipulation rounded-lg px-4 py-3 text-base font-medium text-[#F5F5F5] transition-colors hover:bg-[#22272B] hover:text-[#FF9D45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A]"
                 >
                   {link.label}
                 </a>
@@ -129,7 +129,7 @@ export function Navbar() {
                 <a
                   href="#repair-form"
                   onClick={(e) => handleLinkClick(e, '#repair-form')}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg accent-gradient px-4 py-3 text-base font-semibold text-[#101214]"
+                  className="flex w-full touch-manipulation items-center justify-center gap-2 rounded-lg accent-gradient px-4 py-3 text-base font-semibold text-[#101214]"
                 >
                   <span>Get Service</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
